@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sundha Jewellers | Live Rates & Catalogue</title>
+  <style>
+    :root {
+      --bg: #0f1115; --card: #181c24; --gold: #d4af37; --gold-light: #f3d778;
+      --text: #f5f5f5; --muted: #a0a7b5; --green: #22c55e; --border: #2a313f;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 76px; }
+    header {
+      background: #141820; border-bottom: 1px solid var(--gold); padding: 14px 16px;
+      display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100;
+    }
+    .brand h1 { margin: 0; font-size: 1.15rem; color: var(--gold-light); }
+    .brand p { margin: 2px 0 0; font-size: 0.75rem; color: var(--muted); }
+    .btn-gold { background: var(--gold); color: #000; border: none; padding: 8px 14px; border-radius: 6px; font-weight: 700; cursor: pointer; }
+    .btn-wa { background: #25D366; color: #000; border: none; padding: 9px 14px; border-radius: 6px; font-weight: 700; text-decoration: none; display: inline-block; cursor: pointer; }
+    nav { display: flex; overflow-x: auto; background: #141820; border-bottom: 1px solid var(--border); padding: 0 8px; }
+    nav button { background: none; border: none; color: var(--muted); padding: 12px 14px; font-weight: 600; cursor: pointer; white-space: nowrap; border-bottom: 2px solid transparent; }
+    nav button.active { color: var(--gold-light); border-bottom-color: var(--gold); }
+    .container { max-width: 980px; margin: 0 auto; padding: 16px; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .status-bar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; background: var(--card); border: 1px solid var(--border); padding: 10px 12px; border-radius: 8px; font-size: 0.82rem; margin-bottom: 14px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block; margin-right: 6px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .card h3, .card h4 { margin: 0 0 6px; color: var(--gold-light); }
+    .price { font-size: 1.45rem; font-weight: 800; }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+    .blur { filter: blur(6px); user-select: none; pointer-events: none; }
+    .box { background: var(--card); border: 1px solid var(--gold); border-radius: 10px; padding: 18px; margin-top: 16px; }
+    input { width: 100%; padding: 9px; margin: 6px 0; background: #0f1115; color: #fff; border: 1px solid var(--border); border-radius: 6px; }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .filters button { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 6px 12px; border-radius: 20px; cursor: pointer; }
+    .filters button.active { background: var(--gold); color: #000; font-weight: 700; }
+    .thumb { height: 135px; background: #222733; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--gold-light); margin-bottom: 10px; text-align: center; padding: 8px; }
+    .hidden { display: none !important; }
+    .bottom { position: fixed; bottom: 0; left: 0; right: 0; background: #141820; border-top: 1px solid var(--border); display: flex; gap: 10px; padding: 10px; z-index: 100; }
+    .bottom a { flex: 1; text-align: center; padding: 10px; border-radius: 6px; text-decoration: none; font-weight: 700; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>सुंधा ज्वैलर्स (Sundha Jewellers)</h1>
+    <p>सदर बाजार, जालोर 343001</p>
+  </div>
+  <button class="btn-gold" id="loginTopBtn" onclick="switchTab('live')">Login</button>
+</header>
+
+<nav>
+  <button class="active" data-tab="live" onclick="switchTab('live')">LIVE RATE</button>
+  <button data-tab="jewellery" onclick="switchTab('jewellery')">JEWELLERY</button>
+  <button data-tab="about" onclick="switchTab('about')">ABOUT US</button>
+  <button data-tab="contact" onclick="switchTab('contact')">CONTACT</button>
+  <button data-tab="bank" onclick="switchTab('bank')">BANK</button>
+  <button data-tab="messages" onclick="switchTab('messages')">MESSAGES</button>
+</nav>
+
+<div class="container">
+  <section id="live" class="section active">
+    <div class="status-bar">
+      <span><span class="dot"></span>Source: <b id="rateSource">Loading...</b></span>
+      <span id="rateTime">--:--:--</span>
+      <button class="btn-gold" style="padding:4px 10px; font-size:0.78rem;" onclick="fetchOpenRates()">Refresh API</button>
+    </div>
+
+    <div class="grid blur" id="rateGrid">
+      <div class="card"><h3>GOLD 999 (10g)</h3><div class="price" id="rGold24">₹0</div><div class="muted">Indicative / Base</div></div>
+      <div class="card"><h3>GOLD 916 / 22K (10g)</h3><div class="price" id="rGold22">₹0</div><div class="muted">Hallmark Base</div></div>
+      <div class="card"><h3>GOLD 9K (10g)</h3><div class="price" id="rGold9">₹0</div><div class="muted">Lightweight Base</div></div>
+      <div class="card"><h3>SILVER 999 (1kg)</h3><div class="price" id="rSilver">₹0</div><div class="muted">Bullion Base</div></div>
+    </div>
+
+    <div class="box" id="gateBox">
+      <h3 style="margin-top:0;">Unlock Live Rates</h3>
+      <p class="muted">डेमो: <b>user / 1234</b> (ग्राहक/पार्टी) या <b>admin / 9999</b> (मैनुअल रेट ओवरराइड)</p>
+      <input id="uIn" placeholder="Username" />
+      <input id="pIn" type="password" placeholder="Password" />
+      <button class="btn-gold" onclick="login()">Open Board</button>
+      <hr style="border-color:var(--border); margin:16px 0;" />
+      <input id="regName" placeholder="Your Name" />
+      <input id="regPhone" placeholder="WhatsApp Number" />
+      <input id="regCity" placeholder="City" />
+      <button class="btn-wa" onclick="reqWA()">Request Login on WhatsApp</button>
+    </div>
+
+    <div class="box hidden" id="adminBox">
+      <h3 style="margin-top:0;">Manual Rate Override (Jalore / Local)</h3>
+      <div class="grid">
+        <input id="mGold24" type="number" placeholder="Gold 24K (10g)" />
+        <input id="mGold22" type="number" placeholder="Gold 22K (10g)" />
+        <input id="mGold9" type="number" placeholder="Gold 9K (10g)" />
+        <input id="mSilver" type="number" placeholder="Silver (1kg)" />
+      </div>
+      <button class="btn-gold" onclick="saveManualRates()">Save & Apply to Catalogue</button>
+    </div>
+  </section>
+
+  <section id="jewellery" class="section">
+    <div class="filters">
+      <button class="active" onclick="setFilter('all', this)">All</button>
+      <button onclick="setFilter('22K', this)">22K</button>
+      <button onclick="setFilter('9K', this)">9K</button>
+      <button onclick="setFilter('Silver', this)">Silver</button>
+    </div>
+    <div class="grid" id="prodGrid"></div>
+  </section>
+
+  <section id="about" class="section">
+    <div class="card"><h3>About Sundha Jewellers</h3><p class="muted">सदर बाजार, जालोर 343001 — गोल्ड/सिल्वर ज्वैलरी, बुलियन (ढाली, रानी, ढेपा), XRF टेस्टिंग और कस्टम ऑर्डर।</p></div>
+  </section>
+
+  <section id="contact" class="section">
+    <div class="card"><h3>Contact</h3><p class="muted">सुंधा ज्वैलर्स, सदर बाजार, जालोर 343001। WhatsApp नंबर कोड के <code>WA_NUMBER</code> में सेट करें।</p></div>
+  </section>
+
+  <section id="bank" class="section">
+    <div class="card"><h3>Bank Details</h3><p class="muted">RTGS/NEFT/IMPS विवरण यहाँ जोड़ें।</p></div>
+  </section>
+
+  <section id="messages" class="section">
+    <div class="card"><h3>Messages</h3><p class="muted">ओपन API रेट केवल संदर्भ के लिए हैं; अंतिम सौदा दुकान/WhatsApp पर कन्फर्म करें।</p></div>
+  </section>
+</div>
+
+<div class="bottom">
+  <a style="background:#2a313f; color:#fff;" id="callLink" href="#">Call</a>
+  <a style="background:#25D366; color:#000;" id="waLink" target="_blank">WhatsApp</a>
+</div>
+
+<script>
+  const WA_NUMBER = "910000000000"; // अपना असली 10-अंकीय नंबर 91 के साथ यहाँ डालें
+  const OPEN_METALS_URL = "https://api.metals.live/v1/spot";
+  const OPEN_FX_URL = "https://open.er-api.com/v6/latest/USD";
+
+  const DEFAULT_RATES = { gold24: 79500, gold22: 72850, gold9: 30200, silver: 94000, source: "Fallback" };
+  let rates = JSON.parse(localStorage.getItem("sundha_rates") || "null") || { ...DEFAULT_RATES };
+  let authed = false, isAdmin = false, currentFilter = "all";
+
+  const products = [
+    { name: "22K Heritage Necklace", cat: "22K", wt: 25.4, making: 12 },
+    { name: "22K Tri-Tone Ring", cat: "22K", wt: 8.2, making: 10 },
+    { name: "9K Rose Gold Band", cat: "9K", wt: 3.1, making: 18 },
+    { name: "9K Daily Pendant", cat: "9K", wt: 2.5, making: 16 },
+    { name: "Silver Bar 100g", cat: "Silver", wt: 100, making: 2 }
+  ];
+
+  document.getElementById("callLink").href = `tel:+${WA_NUMBER}`;
+  document.getElementById("waLink").href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent("Namaste Sundha Jewellers")}`;
+
+  function switchTab(tab) {
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+    document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+    document.getElementById(tab).classList.add("active");
+    document.querySelector(`nav button[data-tab="${tab}"]`).classList.add("active");
+  }
+
+  function renderRates() {
+    rGold24.textContent = "₹" + Math.round(rates.gold24).toLocaleString("en-IN");
+    rGold22.textContent = "₹" + Math.round(rates.gold22).toLocaleString("en-IN");
+    rGold9.textContent  = "₹" + Math.round(rates.gold9).toLocaleString("en-IN");
+    rSilver.textContent = "₹" + Math.round(rates.silver).toLocaleString("en-IN");
+    rateSource.textContent = rates.source;
+    rateTime.textContent = new Date().toLocaleTimeString("en-IN");
+    mGold24.value = Math.round(rates.gold24);
+    mGold22.value = Math.round(rates.gold22);
+    mGold9.value  = Math.round(rates.gold9);
+    mSilver.value = Math.round(rates.silver);
+    renderProducts();
+  }
+
+  async function fetchOpenRates() {
+    try {
+      const [mRes, fRes] = await Promise.all([fetch(OPEN_METALS_URL), fetch(OPEN_FX_URL)]);
+      if (!mRes.ok || !fRes.ok) throw new Error("Feed failed");
+      const mData = await mRes.json();
+      const fData = await fRes.json();
+      const usdInr = fData?.rates?.INR;
+      const goldRow = mData.find(x => Array.isArray(x) ? x[0] === "gold" : x.metal === "gold");
+      const silverRow = mData.find(x => Array.isArray(x) ? x[0] === "silver" : x.metal === "silver");
+      const goldUsdOz = Array.isArray(goldRow) ? goldRow[1] : goldRow?.price;
+      const silverUsdOz = Array.isArray(silverRow) ? silverRow[1] : silverRow?.price;
+      if (!goldUsdOz || !silverUsdOz || !usdInr) throw new Error("Incomplete payload");
+
+      const ozToGram = 31.1035;
+      const gold24Per10g = (goldUsdOz * usdInr / ozToGram) * 10;
+      const silverPerKg = (silverUsdOz * usdInr / ozToGram) * 1000;
+
+      rates = {
+        gold24: gold24Per10g,
+        gold22: gold24Per10g * (22 / 24),
+        gold9:  gold24Per10g * (9 / 24),
+        silver: silverPerKg,
+        source: "Open Spot + FX (Indicative)"
+      };
+      localStorage.setItem("sundha_rates", JSON.stringify(rates));
+    } catch {
+      rates.source = rates.source || "Fallback / Saved";
+    }
+    renderRates();
+  }
+
+  function login() {
+    const u = uIn.value.trim(), p = pIn.value.trim();
+    if ((u === "user" && p === "1234") || (u === "admin" && p === "9999")) {
+      authed = true;
+      isAdmin = (u === "admin");
+      rateGrid.classList.remove("blur");
+      gateBox.classList.add("hidden");
+      loginTopBtn.textContent = isAdmin ? "Admin" : "Verified";
+      if (isAdmin) adminBox.classList.remove("hidden");
+      renderProducts();
+    } else alert("डेमो: user / 1234 या admin / 9999");
+  }
+
+  function saveManualRates() {
+    rates = {
+      gold24: Number(mGold24.value) || rates.gold24,
+      gold22: Number(mGold22.value) || rates.gold22,
+      gold9:  Number(mGold9.value)  || rates.gold9,
+      silver: Number(mSilver.value) || rates.silver,
+      source: "Manual Override"
+    };
+    localStorage.setItem("sundha_rates", JSON.stringify(rates));
+    renderRates();
+  }
+
+  function reqWA() {
+    if (!regName.value || !regPhone.value) return alert("नाम और WhatsApp नंबर भरें।");
+    const msg = `Login request for Sundha Jewellers: ${regName.value}, ${regPhone.value}, ${regCity.value}`;
+    window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
+  }
+
+  function estPrice(p) {
+    const base = p.cat === "22K" ? rates.gold22 / 10 : p.cat === "9K" ? rates.gold9 / 10 : rates.silver / 1000;
+    return Math.round((base * p.wt) * (1 + p.making / 100) * 1.03);
+  }
+
+  function setFilter(cat, btn) {
+    currentFilter = cat;
+    document.querySelectorAll(".filters button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderProducts();
+  }
+
+  function renderProducts() {
+    prodGrid.innerHTML = products
+      .filter(p => currentFilter === "all" || p.cat === currentFilter)
+      .map(p => {
+        const total = estPrice(p);
+        const msg = `Inquiry: ${p.name} (${p.cat}, ${p.wt}g) - Est ₹${total.toLocaleString("en-IN")}`;
+        return `<div class="card">
+          <div class="thumb">${p.name}</div>
+          <h4>${p.name}</h4>
+          <div class="muted">${p.cat} | ${p.wt}g | Making ${p.making}% + 3% GST</div>
+          <div class="price" style="margin:10px 0;">${authed ? "₹" + total.toLocaleString("en-IN") : "Login to view"}</div>
+          <a class="btn-wa" style="width:100%; text-align:center;" target="_blank" href="https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}">WhatsApp Inquiry</a>
+        </div>`;
+      }).join("");
+  }
+
+  renderRates();
+  fetchOpenRates();
+</script>
+</body>
+</html>
